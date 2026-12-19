@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ZISTORO Admin</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ivory:#F7F3EC;--ink:#111;--gold:#A68A5B;--line:#DDD4C4;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope","Helvetica Neue",Arial,sans-serif}
+body{background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2{font-family:var(--serif);font-weight:500}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--ivory);padding:9px 16px;cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{border:1px solid var(--ink);background:transparent;padding:8px 10px;border-radius:0;width:100%}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin:12px 0 4px;color:#4a463f}
+.msg{font-size:13px;min-height:1.3em}
+.msg.err{color:#9b1c31}
+.msg.ok{color:#1f6f43}
+.hint{font-size:12px;color:#6a6358;margin-top:3px}
+#login{max-width:380px;margin:12vh auto;padding:0 16px}
+#login h1{font-size:34px;margin-bottom:6px}
+header{border-bottom:1px solid var(--line);background:var(--ivory);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+header b{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:.12em}
+.tabs{display:flex;gap:6px;margin:18px 0}
+.tabs button{border:1px solid var(--ink);background:transparent;padding:8px 18px;cursor:pointer;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.tabs button.on{background:var(--ink);color:var(--ivory)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar select{width:auto}
+.order{border:1px solid var(--line);background:#fbf8f2;margin-bottom:12px}
+.order>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1.2fr 1fr auto auto;gap:10px;padding:12px 14px;align-items:center}
+.order>summary::-webkit-details-marker{display:none}
+.order .no{font-weight:600}
+.order small{color:#6a6358;display:block}
+.pill{display:inline-block;padding:3px 10px;border:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:#fff}
+.pill.new,.pill.awaiting_payment{border-color:var(--gold);color:#7a6234}
+.pill.paid,.pill.delivered{border-color:#1f6f43;color:#1f6f43}
+.pill.cancelled{border-color:#9b1c31;color:#9b1c31}
+.ob{padding:4px 14px 16px;border-top:1px solid var(--line);display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.ob{grid-template-columns:1fr}.order>summary{grid-template-columns:1fr auto}}
+.ob h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 4px;color:#4a463f;font-family:var(--sans);font-weight:600}
+.ob ul{list-style:none}
+.ob li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.prow{display:grid;grid-template-columns:56px 1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.prow img,.prow .ph{width:56px;height:70px;object-fit:cover;background:#B8AA96;display:block}
+.prow small{color:#6a6358;display:block}
+.prow.off{opacity:.55}
+@media(max-width:640px){.prow{grid-template-columns:56px 1fr}.prow>:nth-child(n+3){grid-column:2}}
+dialog{border:0;background:var(--ivory);width:min(760px,100% - 16px);max-height:94vh;overflow:auto;padding:20px;margin:auto}
+dialog::backdrop{background:rgba(17,17,17,.55)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px}
+.chk input{width:auto}
+.chk label{margin:0;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500}
+.grid{display:grid;gap:6px;margin-top:6px}
+.grid span{align-self:center;font-weight:600}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:48px;height:60px;object-fit:cover;border:1px solid var(--line)}
+.foot{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>ZISTORO Admin</h1>
+  <p class="hint">Sign in with the admin account created in Supabase.</p>
+  <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username">
+  <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password">
+  <div style="margin-top:16px"><button class="btn" id="lBtn" type="button">Sign in</button></div>
+  <p class="msg err" id="lMsg" role="alert"></p>
+</div>
+
+<div id="app" hidden>
+  <header><div class="wrap"><b>ZISTORO &middot; Admin</b><span><a href="index.html" style="margin-right:14px;font-size:12px">View site</a><button class="btn ghost sm" id="out" type="button">Sign out</button></span></div></header>
+  <main class="wrap">
+    <div class="tabs"><button class="on" data-tab="orders">Orders</button><button data-tab="products">Products</button></div>
+    <section id="tab-orders">
+      <div class="bar">
+        <select id="oFilter"><option value="">All orders</option><option value="new">Received (WhatsApp)</option><option value="awaiting_payment">Awaiting payment</option><option value="paid">Paid</option><option value="packed">Packed</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+        <button class="btn ghost sm" id="oReload" type="button">Refresh</button><span class="hint" id="oCount"></span>
+      </div>
+      <div id="oList"></div>
+    </section>
+    <section id="tab-products" hidden>
+      <div class="bar"><button class="btn" id="pNew" type="button">Add product</button><span class="hint">Changes go live on the website straight away.</span></div>
+      <div id="pList"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="pf">
+  <h2 id="pfTitle" style="font-size:30px">Product</h2>
+  <div class="g2">
+    <div><label for="fName">Name</label><input id="fName"></div>
+    <div><label for="fId">ID (short, no spaces)</label><input id="fId" placeholder="e.g. rust-red"><p class="hint" id="fIdHint">Cannot be changed after saving.</p></div>
+  </div>
+  <div class="g3">
+    <div><label for="fCode">Product code</label><input id="fCode" placeholder="ZIS-CO-005"></div>
+    <div><label for="fCat">Category</label><input id="fCat" list="cats" placeholder="Co-ord sets"><datalist id="cats"></datalist></div>
+    <div><label for="fPrice">Price (&#8377;)</label><input id="fPrice" type="number" min="0" step="1" placeholder="blank = ask for price"></div>
+  </div>
+  <div class="g3">
+    <div><label for="fColour">Colour line</label><input id="fColour" placeholder="Blue with white floral print"></div>
+    <div><label for="fSort">Order on site</label><input id="fSort" type="number" step="1" value="0"></div>
+    <div style="display:flex;gap:18px"><div class="chk"><input id="fNew" type="checkbox"><label for="fNew">New drop</label></div><div class="chk"><input id="fActive" type="checkbox" checked><label for="fActive">Visible</label></div></div>
+  </div>
+  <label for="fDesc">Description</label><textarea id="fDesc"></textarea>
+  <label for="fDetails">Details (one line each)</label><textarea id="fDetails" placeholder="Cotton fabric&#10;Matching shirt and pants"></textarea>
+  <div class="g2">
+    <div><label for="fSizes">Sizes (comma separated)</label><input id="fSizes" value="S,M,L,XL,XXL"></div>
+    <div><label>Stock per size</label><div class="grid" id="fStock"></div><p class="hint">Leave blank to not track a size. 0 = sold out.</p></div>
+  </div>
+  <label for="fImages">Photos (one address per line, first one is the cover)</label><textarea id="fImages" placeholder="images/rust-red-1.jpg"></textarea>
+  <div class="foot" style="margin-top:8px"><input id="fFile" type="file" accept="image/*" multiple style="width:auto"><span class="hint" id="upMsg">Upload photos: they are shrunk and added above.</span></div>
+  <div class="thumbs" id="fThumbs"></div>
+  <label for="fLabels">Photo labels (one per line, same order)</label><textarea id="fLabels" placeholder="Front&#10;Back"></textarea>
+  <label>Placeholder colours (shown before photos load)</label>
+  <div style="display:flex;gap:8px;max-width:200px"><input id="fTone1" type="color" value="#b8aa96" style="padding:2px;height:38px"><input id="fTone2" type="color" value="#f7f3ec" style="padding:2px;height:38px"></div>
+  <label>Size guide measurements</label>
+  <input id="fCols" value="Bust,Top length,Waist,Pant length" placeholder="Column names, comma separated">
+  <div class="grid" id="fGuide"></div>
+  <p class="hint">Fill only verified measurements. Empty cells show a dash on the website. Set the unit in index.html (sizeUnit).</p>
+  <label for="fFit">Fit note (only if verified)</label><input id="fFit">
+  <div class="foot"><button class="btn" id="pSave" type="button">Save product</button><button class="btn ghost" id="pCancel" type="button">Cancel</button><button class="btn ghost" id="pDel" type="button" style="margin-left:auto;border-color:#9b1c31;color:#9b1c31">Delete</button><span class="msg" id="pMsg" role="alert"></span></div>
+</dialog>
+
+<script src="site-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const B = (window.ZIS && ZIS.backend) || {};
+const money = n => n == null ? "&ndash;" : "&#8377;" + Number(n).toLocaleString("en-IN");
+const lines = v => v.split("\n").map(x => x.trim()).filter(Boolean);
+const csv = v => v.split(",").map(x => x.trim()).filter(Boolean);
+const STATUSES = ["new","awaiting_payment","paid","packed","shipped","delivered","cancelled"];
+const LABEL = {new:"Received", awaiting_payment:"Awaiting payment", paid:"Paid", packed:"Packed", shipped:"Shipped", delivered:"Delivered", cancelled:"Cancelled"};
+let SB, products = [], orders = [], editing = null;
+const flash = (el, text, ok) => { el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); };
+
+/* ---------- sign in ---------- */
+async function boot(){
+  if(!window.supabase || !B.supabaseUrl || !B.supabaseAnonKey){ flash($("#lMsg"), "Fill supabaseUrl and supabaseAnonKey in site-config.js first (see SETUP.md)."); $("#lBtn").disabled = true; return; }
+  SB = window.supabase.createClient(B.supabaseUrl, B.supabaseAnonKey, {auth:{persistSession:true}});
+  const {data} = await SB.auth.getSession();
+  if(data.session) enter();
+}
+async function enter(){
+  const {data: ok} = await SB.rpc("is_admin");
+  if(!ok){ await SB.auth.signOut(); flash($("#lMsg"), "This account is not an admin."); return; }
+  $("#login").hidden = true; $("#app").hidden = false;
+  loadProducts(); loadOrders();
+}
+$("#lBtn").onclick = async () => {
+  flash($("#lMsg"), "Signing in\u2026", true);
+  const {error} = await SB.auth.signInWithPassword({email: $("#lEmail").value.trim(), password: $("#lPass").value});
+  if(error) flash($("#lMsg"), "Wrong email or password."); else enter();
+};
+$("#lPass").onkeydown = e => { if(e.key === "Enter") $("#lBtn").click(); };
+$("#out").onclick = async () => { await SB.auth.signOut(); location.reload(); };
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#tab-orders").hidden = b.dataset.tab !== "orders"; $("#tab-products").hidden = b.dataset.tab !== "products";
+});
+
+/* ---------- orders ---------- */
+async function loadOrders(){
+  let q = SB.from("orders").select("*").order("created_at", {ascending:false}).limit(300);
+  if($("#oFilter").value) q = q.eq("status", $("#oFilter").value);
+  const {data, error} = await q;
+  if(error){ $("#oList").innerHTML = `<p class="msg err">${esc(error.message)}</p>`; return; }
+  orders = data || [];
+  $("#oCount").textContent = orders.length + " order(s)";
+  $("#oList").innerHTML = orders.length ? orders.map(orderHtml).join("") : `<p class="hint">No orders yet.</p>`;
+}
+function orderHtml(o){
+  const c = o.customer || {}, d = String(c.phone || "").replace(/\D/g, ""), wa = d ? "https://wa.me/" + (d.length === 10 ? "91" + d : d) : "";
+  const pending = o.status === "new" || o.status === "awaiting_payment";
+  return `<details class="order"><summary>
+      <div><span class="no">${esc(o.order_no)}</span><small>${new Date(o.created_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} &middot; ${o.method === "online" ? "Online payment" : "WhatsApp"}</small></div>
+      <div>${esc(c.name || "Guest")}<small>${esc(c.phone || "")}</small></div>
+      <b>${money(o.total)}</b><span class="pill ${esc(o.status)}">${esc(LABEL[o.status] || o.status)}</span></summary>
+    <div class="ob"><div>
+      <h3>Items</h3><ul>${(o.items || []).map(i => `<li>${esc(i.name)} ${i.code ? "(" + esc(i.code) + ")" : ""} &middot; ${esc(i.size)} &times; ${i.qty} &middot; ${money(i.price)}</li>`).join("")}</ul>
+      <p style="margin-top:8px">Subtotal ${money(o.subtotal)} &middot; Shipping ${money(o.shipping)} &middot; <b>Total ${money(o.total)}</b></p>
+      <h3>Customer</h3><p>${esc(c.name || "")}<br>${esc(c.phone || "")}${c.email ? "<br>" + esc(c.email) : ""}<br>${esc(c.address || "No address given")}</p>
+      ${o.razorpay_payment_id ? `<h3>Payment</h3><p>${esc(o.razorpay_payment_id)}</p>` : ""}
+      <div class="acts">${wa ? `<a class="btn ghost sm" href="${wa}" target="_blank" rel="noopener">WhatsApp customer</a>` : ""}</div>
+    </div><div>
+      <h3>Update</h3>
+      <label>Status</label><select data-f="status">${STATUSES.map(s => `<option value="${s}"${s === o.status ? " selected" : ""}>${LABEL[s]}</option>`).join("")}</select>
+      <label>Tracking details</label><input data-f="tracking" value="${esc(o.tracking || "")}" placeholder="Courier and tracking number">
+      <label>Internal note</label><textarea data-f="note">${esc(o.note || "")}</textarea>
+      <div class="acts"><button class="btn sm" data-save="${esc(o.id)}" type="button">Save</button>${pending ? `<button class="btn ghost sm" data-paid="${esc(o.id)}" type="button">Mark paid &amp; reduce stock</button>` : ""}<span class="msg" data-m></span></div>
+      <p class="hint">Stock is reduced automatically for online payments. For WhatsApp orders use &ldquo;Mark paid &amp; reduce stock&rdquo; once payment is received.</p>
+    </div></div></details>`;
+}
+$("#oFilter").onchange = loadOrders; $("#oReload").onclick = loadOrders;
+$("#oList").onclick = async e => {
+  const sv = e.target.closest("[data-save]"), pd = e.target.closest("[data-paid]");
+  if(!sv && !pd) return;
+  const box = e.target.closest(".order"), m = box.querySelector("[data-m]");
+  if(pd){
+    if(!confirm("Mark this order as paid and reduce stock?")) return;
+    const {error} = await SB.rpc("admin_mark_paid", {p_order: pd.dataset.paid});
+    if(error) return flash(m, error.message);
+    flash(m, "Marked paid.", true); return loadOrders();
+  }
+  const f = n => box.querySelector(`[data-f="${n}"]`).value;
+  const {error} = await SB.from("orders").update({status: f("status"), tracking: f("tracking").trim() || null, note: f("note").trim() || null, updated_at: new Date().toISOString()}).eq("id", sv.dataset.save);
+  flash(m, error ? error.message : "Saved.", !error);
+  if(!error) setTimeout(loadOrders, 700);
+};
+
+/* ---------- products ---------- */
+async function loadProducts(){
+  const {data, error} = await SB.from("products").select("*").order("sort").order("created_at");
+  if(error){ $("#pList").innerHTML = `<p class="msg err">${esc(error.message)}</p>`; return; }
+  products = data || [];
+  $("#cats").innerHTML = [...new Set(products.map(p => p.category))].map(c => `<option value="${esc(c)}">`).join("");
+  $("#pList").innerHTML = products.length ? products.map(p => {
+    const img = (p.images || [])[0], tracked = Object.entries(p.stock || {});
+    return `<div class="prow${p.active ? "" : " off"}">${img ? `<img src="${esc(img)}" alt="">` : `<div class="ph"></div>`}
+      <div><b>${esc(p.name)}</b>${p.is_new ? " &middot; New drop" : ""}<small>${esc(p.code || "")} &middot; ${esc(p.category)} &middot; ${money(p.price)}</small>
+        <small>${tracked.length ? "Stock: " + tracked.map(([k, v]) => esc(k) + " " + esc(v)).join(", ") : "Stock not tracked"}</small></div>
+      <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" style="width:auto" data-vis="${esc(p.id)}"${p.active ? " checked" : ""}> Visible</label>
+      <button class="btn ghost sm" data-edit="${esc(p.id)}" type="button">Edit</button></div>`;
+  }).join("") : `<p class="hint">No products yet. Run seed.sql, or add one.</p>`;
+}
+$("#pList").onclick = e => { const b = e.target.closest("[data-edit]"); if(b) openForm(products.find(p => p.id === b.dataset.edit)); };
+$("#pList").onchange = async e => {
+  const c = e.target.closest("[data-vis]"); if(!c) return;
+  const {error} = await SB.from("products").update({active: c.checked}).eq("id", c.dataset.vis);
+  if(error){ alert(error.message); c.checked = !c.checked; } else loadProducts();
+};
+$("#pNew").onclick = () => openForm(null);
+$("#pCancel").onclick = () => $("#pf").close();
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function renderStock(cur = {}){
+  $("#fStock").style.gridTemplateColumns = "40px 1fr";
+  $("#fStock").innerHTML = csv($("#fSizes").value).map(s => `<span>${esc(s)}</span><input type="number" min="0" step="1" data-stock="${esc(s)}" value="${cur[s] == null ? "" : esc(cur[s])}" placeholder="not tracked">`).join("");
+}
+function readStock(){ const o = {}; document.querySelectorAll("[data-stock]").forEach(i => { if(i.value !== "") o[i.dataset.stock] = Math.max(0, Math.floor(+i.value)); }); return o; }
+function renderGuide(cur){
+  const cols = csv($("#fCols").value), sizes = csv($("#fSizes").value);
+  $("#fGuide").style.gridTemplateColumns = `50px repeat(${cols.length}, 1fr)`;
+  $("#fGuide").innerHTML = `<span></span>` + cols.map(c => `<span style="font-size:11px">${esc(c)}</span>`).join("") +
+    sizes.map(s => `<span>${esc(s)}</span>` + cols.map((c, j) => `<input data-g="${esc(s)}|${j}" value="${esc((cur[s] || [])[j] || "")}">`).join("")).join("");
+}
+function readGuide(){ const o = {}; document.querySelectorAll("[data-g]").forEach(i => { const [s, j] = i.dataset.g.split("|"); (o[s] = o[s] || [])[+j] = i.value.trim(); }); return o; }
+function guideToMap(g){ const o = {}; ((g && g.rows) || []).forEach(r => { o[r[0]] = r.slice(1); }); return o; }
+function thumbs(){ $("#fThumbs").innerHTML = lines($("#fImages").value).map(u => `<img src="${esc(u)}" alt="">`).join(""); }
+
+function openForm(p){
+  editing = p; $("#pfTitle").textContent = p ? "Edit product" : "Add product"; flash($("#pMsg"), "", true);
+  const g = p && p.size_guide;
+  $("#fName").value = p ? p.name : ""; $("#fId").value = p ? p.id : ""; $("#fId").disabled = !!p; $("#fIdHint").hidden = !p;
+  $("#fCode").value = p ? p.code || "" : ""; $("#fCat").value = p ? p.category : ""; $("#fPrice").value = p && p.price != null ? p.price : "";
+  $("#fColour").value = p ? p.colour || "" : ""; $("#fSort").value = p ? p.sort : products.length;
+  $("#fNew").checked = p ? !!p.is_new : true; $("#fActive").checked = p ? !!p.active : true;
+  $("#fDesc").value = p ? p.description || "" : ""; $("#fDetails").value = p ? (p.details || []).join("\n") : "";
+  $("#fSizes").value = p ? (p.sizes || []).join(",") : "S,M,L,XL,XXL";
+  $("#fImages").value = p ? (p.images || []).join("\n") : ""; $("#fLabels").value = p ? (p.image_labels || []).join("\n") : "";
+  const t = p && p.tones && p.tones.length ? p.tones : ["#b8aa96", "#f7f3ec"]; $("#fTone1").value = t[0]; $("#fTone2").value = t[1];
+  $("#fCols").value = g && g.columns ? g.columns.join(",") : "Bust,Top length,Waist,Pant length"; $("#fFit").value = g && g.fit ? g.fit : "";
+  renderStock(p ? p.stock : {}); renderGuide(guideToMap(g)); thumbs();
+  $("#pDel").hidden = !p; $("#pf").showModal();
+}
+$("#fName").oninput = () => { if(!editing) $("#fId").value = slug($("#fName").value); };
+$("#fSizes").oninput = () => { const s = readStock(), g = readGuide(); renderStock(s); renderGuide(g); };
+$("#fCols").oninput = () => renderGuide(readGuide());
+$("#fImages").oninput = thumbs;
+
+async function shrink(file){
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1200 / bmp.width);
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+}
+$("#fFile").onchange = async e => {
+  const m = $("#upMsg"), added = [];
+  for(const f of e.target.files){
+    m.textContent = "Uploading " + f.name + "\u2026";
+    try{
+      const blob = await shrink(f), path = Date.now() + "-" + slug(f.name.replace(/\.[^.]+$/, "")) + ".jpg";
+      const {error} = await SB.storage.from("products").upload(path, blob, {contentType:"image/jpeg"});
+      if(error) throw error;
+      added.push(SB.storage.from("products").getPublicUrl(path).data.publicUrl);
+    }catch(err){ m.textContent = "Upload failed: " + err.message; return; }
+  }
+  $("#fImages").value = lines($("#fImages").value).concat(added).join("\n"); thumbs();
+  m.textContent = added.length + " photo(s) added. Remember to Save."; e.target.value = "";
+};
+
+$("#pSave").onclick = async () => {
+  const id = editing ? editing.id : $("#fId").value.trim(), name = $("#fName").value.trim(), cat = $("#fCat").value.trim(), sizes = csv($("#fSizes").value);
+  const priceTxt = $("#fPrice").value.trim(), m = $("#pMsg");
+  if(!/^[a-z0-9-]+$/.test(id)) return flash(m, "ID: use only small letters, numbers and dashes.");
+  if(!name || !cat) return flash(m, "Name and category are required.");
+  if(!sizes.length) return flash(m, "Add at least one size.");
+  if(priceTxt !== "" && !(+priceTxt >= 0)) return flash(m, "Price must be a number.");
+  const cols = csv($("#fCols").value), gm = readGuide();
+  const row = {id, code: $("#fCode").value.trim(), name, category: cat, price: priceTxt === "" ? null : Math.round(+priceTxt),
+    is_new: $("#fNew").checked, active: $("#fActive").checked, sort: Math.floor(+$("#fSort").value) || 0,
+    colour: $("#fColour").value.trim(), description: $("#fDesc").value.trim(), details: lines($("#fDetails").value), sizes,
+    stock: readStock(), images: lines($("#fImages").value), image_labels: lines($("#fLabels").value), tones: [$("#fTone1").value, $("#fTone2").value],
+    size_guide: {columns: cols, rows: sizes.map(s => [s, ...cols.map((c, j) => (gm[s] || [])[j] || "")]), fit: $("#fFit").value.trim()}};
+  flash(m, "Saving\u2026", true); $("#pSave").disabled = true;
+  const {error} = await SB.from("products").upsert(row);
+  $("#pSave").disabled = false;
+  if(error) return flash(m, error.message);
+  $("#pf").close(); loadProducts();
+};
+$("#pDel").onclick = async () => {
+  if(!editing || !confirm("Delete \"" + editing.name + "\" permanently? To only hide it, untick Visible instead.")) return;
+  const {error} = await SB.from("products").delete().eq("id", editing.id);
+  if(error) return flash($("#pMsg"), error.message);
+  $("#pf").close(); loadProducts();
+};
+
+boot();
+</script>
+</body>
+</html>

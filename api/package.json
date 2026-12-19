@@ -1,0 +1,10 @@
+{
+  "name": "zistoro-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZISTORO storefront (static) with serverless API routes for Vercel",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  },
+  "engines": { "node": ">=18" }
+}
