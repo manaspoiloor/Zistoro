@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ZISTORO Admin</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ivory:#F7F3EC;--paper:#fbf8f2;--ink:#111;--gold:#A68A5B;--line:#DDD4C4;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope","Helvetica Neue",Arial,sans-serif}
+body{background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2{font-family:var(--serif);font-weight:500}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--ivory);padding:9px 16px;cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:11px}
+.btn.danger{border-color:#9b1c31;color:#9b1c31;background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{border:1px solid var(--ink);background:transparent;padding:8px 10px;border-radius:0;width:100%}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin:14px 0 4px;color:#4a463f}
+.msg{font-size:13px;min-height:1.3em}
+.msg.err{color:#9b1c31}
+.msg.ok{color:#1f6f43}
+.hint{font-size:12px;color:#6a6358;margin-top:3px;font-weight:400;text-transform:none;letter-spacing:0}
+/* login */
+#login{max-width:380px;margin:12vh auto;padding:0 16px}
+#login h1{font-size:34px;margin-bottom:6px}
+/* shell */
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--ink);color:var(--ivory);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.side .brand{font-family:var(--serif);font-size:25px;letter-spacing:.12em;padding:0 8px 4px}
+.side .sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a9a090;padding:0 8px 18px}
+.side h4{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8d8576;margin:16px 8px 6px;font-weight:600}
+.side button.nv{display:block;width:100%;text-align:left;background:none;border:0;color:#e9e3d6;padding:9px 10px;cursor:pointer;font-size:13.5px;border-left:2px solid transparent}
+.side button.nv:hover{background:#1d1d1d}
+.side button.nv.on{background:#1d1d1d;border-left-color:var(--gold);color:#fff}
+.side .bot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.side .bot a,.side .bot button{color:#e9e3d6;background:none;border:1px solid #444;padding:8px 10px;cursor:pointer;text-align:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+main{padding:26px 28px 80px;min-width:0}
+main>section>h1{font-size:36px;margin-bottom:4px}
+main>section>.lead{color:#6a6358;margin-bottom:18px;max-width:70ch}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px;align-items:center;gap:2px}
+  .side .brand{padding:0 8px;font-size:21px;width:100%}.side .sub,.side h4{display:none}
+  .side button.nv{width:auto;padding:7px 10px;border-left:0;border-bottom:2px solid transparent;font-size:13px}
+  .side button.nv.on{border-bottom-color:var(--gold)}
+  .side .bot{flex-direction:row;margin:0;padding:0;margin-left:auto}
+  main{padding:18px 14px 80px}
+}
+/* cards, stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{border:1px solid var(--line);background:var(--paper);padding:14px 16px}
+.stat b{display:block;font-family:var(--serif);font-size:34px;font-weight:500;line-height:1.1}
+.stat span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6a6358;font-weight:600}
+.panel{border:1px solid var(--line);background:var(--paper);padding:14px 16px;margin-bottom:16px}
+.panel h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#4a463f;margin-bottom:8px;font-family:var(--sans)}
+.panel li{list-style:none;padding:5px 0;border-bottom:1px dashed var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar select{width:auto}
+/* orders */
+.order{border:1px solid var(--line);background:var(--paper);margin-bottom:12px}
+.order>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1.2fr 1fr auto auto;gap:10px;padding:12px 14px;align-items:center}
+.order>summary::-webkit-details-marker{display:none}
+.order .no{font-weight:600}
+.order small,.prow small{color:#6a6358;display:block}
+.pill{display:inline-block;padding:3px 10px;border:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:#fff}
+.pill.new,.pill.awaiting_payment{border-color:var(--gold);color:#7a6234}
+.pill.paid,.pill.delivered{border-color:#1f6f43;color:#1f6f43}
+.pill.cancelled{border-color:#9b1c31;color:#9b1c31}
+.ob{padding:4px 14px 16px;border-top:1px solid var(--line);display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.ob{grid-template-columns:1fr}.order>summary{grid-template-columns:1fr auto}}
+.ob h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 4px;color:#4a463f;font-family:var(--sans);font-weight:600}
+.ob ul{list-style:none}
+.ob li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+/* products */
+.prow{display:grid;grid-template-columns:56px 1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.prow img,.prow .ph{width:56px;height:70px;object-fit:cover;background:#B8AA96;display:block}
+.prow.off{opacity:.55}
+@media(max-width:640px){.prow{grid-template-columns:56px 1fr}.prow>:nth-child(n+3){grid-column:2}}
+/* editor forms */
+.form{max-width:860px}
+.fld{margin-bottom:2px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px}
+.chk input{width:auto}
+.chk label{margin:0;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500}
+.items{display:flex;flex-direction:column;gap:12px;margin:6px 0 10px}
+.li{border:1px solid var(--line);background:var(--paper);padding:4px 14px 14px}
+.li.slim{padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+.li.slim .lih{margin:0}
+.lih{display:flex;justify-content:space-between;align-items:center;padding-top:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#4a463f}
+.lih button{border:1px solid var(--line);background:#fff;cursor:pointer;padding:2px 8px;margin-left:4px}
+.imgrow{display:flex;gap:8px;align-items:center}
+.imgrow .up{white-space:nowrap;cursor:pointer;margin:0}
+.prev{display:block;max-height:90px;margin-top:8px;border:1px solid var(--line)}
+.sticky{position:sticky;bottom:0;background:var(--ivory);border-top:1px solid var(--line);padding:12px 0;margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* product dialog */
+dialog{border:0;background:var(--ivory);width:min(760px,100% - 16px);max-height:94vh;overflow:auto;padding:20px;margin:auto}
+dialog::backdrop{background:rgba(17,17,17,.55)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.grid{display:grid;gap:6px;margin-top:6px}
+.grid span{align-self:center;font-weight:600}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:48px;height:60px;object-fit:cover;border:1px solid var(--line)}
+.foot{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>ZISTORO Admin</h1>
+  <p class="hint">Sign in with the admin account created in Supabase.</p>
+  <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username">
+  <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password">
+  <div style="margin-top:16px"><button class="btn" id="lBtn" type="button">Sign in</button></div>
+  <p class="msg err" id="lMsg" role="alert"></p>
+</div>
+
+<div id="app" hidden>
+  <aside class="side">
+    <div class="brand">ZISTORO</div><div class="sub">Admin</div>
+    <h4>Overview</h4><button class="nv" data-go="dashboard">Dashboard</button>
+    <h4>Sales</h4><button class="nv" data-go="orders">Orders</button><button class="nv" data-go="products">Products</button>
+    <h4>Website</h4><button class="nv" data-go="hero">Hero slideshow</button><button class="nv" data-go="home">Home page</button><button class="nv" data-go="help">Help pages</button><button class="nv" data-go="shipping">Shipping policy</button><button class="nv" data-go="returns">Return policy</button>
+    <h4>Setup</h4><button class="nv" data-go="settings">Settings</button>
+    <div class="bot"><a href="index.html" target="_blank" rel="noopener">View website</a><button id="out" type="button">Sign out</button></div>
+  </aside>
+  <main id="main">
+    <section id="s-dashboard" hidden><h1>Dashboard</h1><p class="lead">What needs attention today.</p><div id="dashBody"></div></section>
+
+    <section id="s-orders" hidden><h1>Orders</h1><p class="lead">WhatsApp and online orders appear here as soon as the customer checks out.</p>
+      <div class="bar">
+        <select id="oFilter"><option value="">All orders</option><option value="new">Received (WhatsApp)</option><option value="awaiting_payment">Awaiting payment</option><option value="paid">Paid</option><option value="packed">Packed</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+        <input id="oSearch" placeholder="Search order no, name or phone" style="width:240px">
+        <button class="btn ghost sm" id="oReload" type="button">Refresh</button><button class="btn ghost sm" id="oCsv" type="button">Export CSV</button><span class="hint" id="oCount"></span>
+      </div>
+      <div id="oList"></div>
+    </section>
+
+    <section id="s-products" hidden><h1>Products</h1><p class="lead">Changes go live on the website straight away.</p>
+      <div class="bar"><button class="btn" id="pNew" type="button">Add product</button></div>
+      <div id="pList"></div>
+    </section>
+
+    <section id="s-content" hidden><h1 id="cTitle"></h1><p class="lead" id="cLead"></p><div class="form" id="cForm"></div>
+      <div class="sticky"><button class="btn" id="cSave" type="button">Save changes</button><button class="btn danger sm" id="cReset" type="button">Reset to default</button><a class="btn ghost sm" id="cView" href="index.html" target="_blank" rel="noopener">View website</a><span class="msg" id="cMsg" role="status"></span></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="pf">
+  <h2 id="pfTitle" style="font-size:30px">Product</h2>
+  <div class="g2">
+    <div><label for="fName">Name</label><input id="fName"></div>
+    <div><label for="fId">ID (short, no spaces)</label><input id="fId" placeholder="e.g. rust-red"><p class="hint" id="fIdHint">Cannot be changed after saving.</p></div>
+  </div>
+  <div class="g3">
+    <div><label for="fCode">Product code</label><input id="fCode" placeholder="ZIS-CO-005"></div>
+    <div><label for="fCat">Category</label><input id="fCat" list="cats" placeholder="Co-ord sets"><datalist id="cats"></datalist></div>
+    <div><label for="fPrice">Price (&#8377;)</label><input id="fPrice" type="number" min="0" step="1" placeholder="blank = ask for price"></div>
+  </div>
+  <div class="g3">
+    <div><label for="fColour">Colour line</label><input id="fColour" placeholder="Blue with white floral print"></div>
+    <div><label for="fSort">Order on site</label><input id="fSort" type="number" step="1" value="0"></div>
+    <div style="display:flex;gap:18px"><div class="chk"><input id="fNew" type="checkbox"><label for="fNew">New drop</label></div><div class="chk"><input id="fActive" type="checkbox" checked><label for="fActive">Visible</label></div></div>
+  </div>
+  <label for="fDesc">Description</label><textarea id="fDesc"></textarea>
+  <label for="fDetails">Details (one line each)</label><textarea id="fDetails" placeholder="Cotton fabric&#10;Matching shirt and pants"></textarea>
+  <div class="g2">
+    <div><label for="fSizes">Sizes (comma separated)</label><input id="fSizes" value="S,M,L,XL,XXL"></div>
+    <div><label>Stock per size</label><div class="grid" id="fStock"></div><p class="hint">Leave blank to not track a size. 0 = sold out.</p></div>
+  </div>
+  <label for="fImages">Photos (one address per line, first one is the cover)</label><textarea id="fImages" placeholder="images/rust-red-1.jpg"></textarea>
+  <div class="foot" style="margin-top:8px"><input id="fFile" type="file" accept="image/*" multiple style="width:auto"><span class="hint" id="upMsg">Upload photos: they are shrunk and added above.</span></div>
+  <div class="thumbs" id="fThumbs"></div>
+  <label for="fLabels">Photo labels (one per line, same order)</label><textarea id="fLabels" placeholder="Front&#10;Back"></textarea>
+  <label>Placeholder colours (shown before photos load)</label>
+  <div style="display:flex;gap:8px;max-width:200px"><input id="fTone1" type="color" value="#b8aa96" style="padding:2px;height:38px"><input id="fTone2" type="color" value="#f7f3ec" style="padding:2px;height:38px"></div>
+  <label>Size guide measurements</label>
+  <input id="fCols" value="Bust,Top length,Waist,Pant length" placeholder="Column names, comma separated">
+  <div class="grid" id="fGuide"></div>
+  <p class="hint">Fill only verified measurements. Empty cells show a dash on the website. Set the unit in Settings.</p>
+  <label for="fFit">Fit note (only if verified)</label><input id="fFit">
+  <div class="foot"><button class="btn" id="pSave" type="button">Save product</button><button class="btn ghost" id="pCancel" type="button">Cancel</button><button class="btn danger" id="pDel" type="button" style="margin-left:auto">Delete</button><span class="msg" id="pMsg" role="alert"></span></div>
+</dialog>
+
+<script src="site-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const B = (window.ZIS && ZIS.backend) || {};
+const money = n => n == null ? "&ndash;" : "&#8377;" + Number(n).toLocaleString("en-IN");
+const lines = v => v.split("\n").map(x => x.trim()).filter(Boolean);
+const csv = v => v.split(",").map(x => x.trim()).filter(Boolean);
+const clone = o => JSON.parse(JSON.stringify(o));
+const STATUSES = ["new","awaiting_payment","paid","packed","shipped","delivered","cancelled"];
+const LABEL = {new:"Received", awaiting_payment:"Awaiting payment", paid:"Paid", packed:"Packed", shipped:"Shipped", delivered:"Delivered", cancelled:"Cancelled"};
+let SB, products = [], orders = [], editing = null, DB = {}, current = "";
+const flash = (el, text, ok) => { el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); };
+
+/* ================= sign in + navigation ================= */
+async function boot(){
+  if(!window.supabase || !B.supabaseUrl || !B.supabaseAnonKey){ flash($("#lMsg"), "Fill supabaseUrl and supabaseAnonKey in site-config.js first (see SETUP.md)."); $("#lBtn").disabled = true; return; }
+  SB = window.supabase.createClient(B.supabaseUrl, B.supabaseAnonKey, {auth:{persistSession:true}});
+  const {data} = await SB.auth.getSession();
+  if(data.session) enter();
+}
+async function enter(){
+  const {data: ok} = await SB.rpc("is_admin");
+  if(!ok){ await SB.auth.signOut(); flash($("#lMsg"), "This account is not an admin."); return; }
+  $("#login").hidden = true; $("#app").hidden = false;
+  await Promise.all([loadProducts(), loadContentRows()]);
+  go((location.hash || "#dashboard").slice(1));
+}
+$("#lBtn").onclick = async () => {
+  flash($("#lMsg"), "Signing in\u2026", true);
+  const {error} = await SB.auth.signInWithPassword({email: $("#lEmail").value.trim(), password: $("#lPass").value});
+  if(error) flash($("#lMsg"), "Wrong email or password."); else enter();
+};
+$("#lPass").onkeydown = e => { if(e.key === "Enter") $("#lBtn").click(); };
+$("#out").onclick = async () => { await SB.auth.signOut(); location.reload(); };
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+window.onhashchange = () => { if(!$("#app").hidden) go(location.hash.slice(1)); };
+
+const PAGES = ["dashboard","orders","products"];
+function go(name){
+  if(!PAGES.includes(name) && !SECTIONS[name]) name = "dashboard";
+  current = name; if(location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  PAGES.forEach(p => $("#s-" + p).hidden = p !== name); $("#s-content").hidden = PAGES.includes(name);
+  if(name === "dashboard") loadDashboard();
+  else if(name === "orders") loadOrders();
+  else if(name === "products") renderProducts();
+  else openContent(name);
+  window.scrollTo(0, 0);
+}
+
+/* ================= dashboard ================= */
+async function loadDashboard(){
+  $("#dashBody").innerHTML = `<p class="hint">Loading&hellip;</p>`;
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const {data, error} = await SB.from("orders").select("*").gte("created_at", since).order("created_at", {ascending:false}).limit(1000);
+  if(error){ $("#dashBody").innerHTML = `<p class="msg err">${esc(error.message)}</p>`; return; }
+  const o = data || [], today = new Date(); today.setHours(0, 0, 0, 0);
+  const paidSet = ["paid","packed","shipped","delivered"], isNow = x => new Date(x.created_at) >= today;
+  const revenue = o.filter(x => paidSet.includes(x.status)).reduce((n, x) => n + (x.total || 0), 0);
+  const low = [];
+  products.filter(p => p.active).forEach(p => Object.entries(p.stock || {}).forEach(([s, n]) => { if(n <= 3) low.push({p, s, n}); }));
+  $("#dashBody").innerHTML = `<div class="stats">
+      <div class="stat"><b>${o.filter(isNow).length}</b><span>Orders today</span></div>
+      <div class="stat"><b>${o.filter(x => x.status === "new" || x.status === "awaiting_payment").length}</b><span>Waiting for payment</span></div>
+      <div class="stat"><b>${o.filter(x => x.status === "paid").length}</b><span>Paid, to pack</span></div>
+      <div class="stat"><b>${o.filter(x => x.status === "packed").length}</b><span>Packed, to ship</span></div>
+      <div class="stat"><b>${money(revenue)}</b><span>Paid orders, 30 days</span></div></div>
+    <div class="cols"><div class="panel"><h3>Latest orders</h3><ul>${o.slice(0, 6).map(x => `<li><b>${esc(x.order_no)}</b> &middot; ${esc((x.customer || {}).name || "Guest")} &middot; ${money(x.total)} <span class="pill ${esc(x.status)}">${esc(LABEL[x.status] || x.status)}</span></li>`).join("") || "<li>No orders yet.</li>"}</ul>
+        <div class="acts"><button class="btn ghost sm" data-go="orders" type="button">All orders</button></div></div>
+      <div class="panel"><h3>Low or sold-out stock</h3><ul>${low.map(l => `<li>${esc(l.p.name)} &middot; ${esc(l.s)}: <b>${l.n <= 0 ? "sold out" : l.n + " left"}</b></li>`).join("") || "<li>Nothing is running low.</li>"}</ul>
+        <div class="acts"><button class="btn ghost sm" data-go="products" type="button">Products</button></div></div></div>
+    <div class="panel"><h3>Quick links</h3><div class="acts"><button class="btn ghost sm" data-go="hero" type="button">Edit hero slides</button><button class="btn ghost sm" data-go="home" type="button">Edit home page text</button><button class="btn ghost sm" data-go="settings" type="button">Contact &amp; shipping times</button><a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">View website</a></div></div>`;
+  $("#dashBody").querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
+
+/* ================= orders ================= */
+async function loadOrders(){
+  let q = SB.from("orders").select("*").order("created_at", {ascending:false}).limit(500);
+  if($("#oFilter").value) q = q.eq("status", $("#oFilter").value);
+  const {data, error} = await q;
+  if(error){ $("#oList").innerHTML = `<p class="msg err">${esc(error.message)}</p>`; return; }
+  orders = data || []; drawOrders();
+}
+function drawOrders(){
+  const t = $("#oSearch").value.trim().toLowerCase();
+  const list = !t ? orders : orders.filter(o => (o.order_no + " " + ((o.customer || {}).name || "") + " " + ((o.customer || {}).phone || "")).toLowerCase().includes(t));
+  $("#oCount").textContent = list.length + " order(s)";
+  $("#oList").innerHTML = list.length ? list.map(orderHtml).join("") : `<p class="hint">No orders found.</p>`;
+}
+function orderHtml(o){
+  const c = o.customer || {}, d = String(c.phone || "").replace(/\D/g, ""), wa = d ? "https://wa.me/" + (d.length === 10 ? "91" + d : d) : "";
+  const pending = o.status === "new" || o.status === "awaiting_payment";
+  return `<details class="order"><summary>
+      <div><span class="no">${esc(o.order_no)}</span><small>${new Date(o.created_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} &middot; ${o.method === "online" ? "Online payment" : "WhatsApp"}</small></div>
+      <div>${esc(c.name || "Guest")}<small>${esc(c.phone || "")}</small></div>
+      <b>${money(o.total)}</b><span class="pill ${esc(o.status)}">${esc(LABEL[o.status] || o.status)}</span></summary>
+    <div class="ob"><div>
+      <h3>Items</h3><ul>${(o.items || []).map(i => `<li>${esc(i.name)} ${i.code ? "(" + esc(i.code) + ")" : ""} &middot; ${esc(i.size)} &times; ${i.qty} &middot; ${money(i.price)}</li>`).join("")}</ul>
+      <p style="margin-top:8px">Subtotal ${money(o.subtotal)} &middot; Shipping ${money(o.shipping)} &middot; <b>Total ${money(o.total)}</b></p>
+      <h3>Customer</h3><p>${esc(c.name || "")}<br>${esc(c.phone || "")}${c.email ? "<br>" + esc(c.email) : ""}<br>${esc(c.address || "No address given")}</p>
+      ${o.razorpay_payment_id ? `<h3>Payment</h3><p>${esc(o.razorpay_payment_id)}</p>` : ""}
+      <div class="acts">${wa ? `<a class="btn ghost sm" href="${wa}" target="_blank" rel="noopener">WhatsApp customer</a>` : ""}</div>
+    </div><div>
+      <h3>Update</h3>
+      <label>Status</label><select data-f="status">${STATUSES.map(s => `<option value="${s}"${s === o.status ? " selected" : ""}>${LABEL[s]}</option>`).join("")}</select>
+      <label>Tracking details</label><input data-f="tracking" value="${esc(o.tracking || "")}" placeholder="Courier and tracking number">
+      <label>Internal note</label><textarea data-f="note">${esc(o.note || "")}</textarea>
+      <div class="acts"><button class="btn sm" data-save="${esc(o.id)}" type="button">Save</button>${pending ? `<button class="btn ghost sm" data-paid="${esc(o.id)}" type="button">Mark paid &amp; reduce stock</button>` : ""}<span class="msg" data-m></span></div>
+      <p class="hint">Stock is reduced automatically for online payments. For WhatsApp orders use &ldquo;Mark paid &amp; reduce stock&rdquo; once payment is received.</p>
+    </div></div></details>`;
+}
+$("#oFilter").onchange = loadOrders; $("#oReload").onclick = loadOrders; $("#oSearch").oninput = drawOrders;
+$("#oCsv").onclick = () => {
+  const cell = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["Order no","Date","Method","Status","Name","Phone","Email","Address","Items","Subtotal","Shipping","Total","Payment id","Tracking"]].concat(orders.map(o => {
+    const c = o.customer || {};
+    return [o.order_no, o.created_at, o.method, o.status, c.name, c.phone, c.email, c.address, (o.items || []).map(i => i.name + " " + i.size + " x" + i.qty).join("; "), o.subtotal, o.shipping, o.total, o.razorpay_payment_id, o.tracking];
+  }));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(cell).join(",")).join("\n")], {type:"text/csv"}));
+  a.download = "zistoro-orders.csv"; a.click();
+};
+$("#oList").onclick = async e => {
+  const sv = e.target.closest("[data-save]"), pd = e.target.closest("[data-paid]");
+  if(!sv && !pd) return;
+  const box = e.target.closest(".order"), m = box.querySelector("[data-m]");
+  if(pd){
+    if(!confirm("Mark this order as paid and reduce stock?")) return;
+    const {error} = await SB.rpc("admin_mark_paid", {p_order: pd.dataset.paid});
+    if(error) return flash(m, error.message);
+    flash(m, "Marked paid.", true); return loadOrders();
+  }
+  const f = n => box.querySelector(`[data-f="${n}"]`).value;
+  const {error} = await SB.from("orders").update({status: f("status"), tracking: f("tracking").trim() || null, note: f("note").trim() || null, updated_at: new Date().toISOString()}).eq("id", sv.dataset.save);
+  flash(m, error ? error.message : "Saved.", !error);
+  if(!error) setTimeout(loadOrders, 700);
+};
+
+/* ================= products ================= */
+async function loadProducts(){
+  const {data, error} = await SB.from("products").select("*").order("sort").order("created_at");
+  if(error){ flash($("#lMsg"), error.message); return; }
+  products = data || [];
+  $("#cats").innerHTML = [...new Set(products.map(p => p.category))].map(c => `<option value="${esc(c)}">`).join("");
+}
+function renderProducts(){
+  $("#pList").innerHTML = products.length ? products.map(p => {
+    const img = (p.images || [])[0], tracked = Object.entries(p.stock || {});
+    return `<div class="prow${p.active ? "" : " off"}">${img ? `<img src="${esc(img)}" alt="">` : `<div class="ph"></div>`}
+      <div><b>${esc(p.name)}</b>${p.is_new ? " &middot; New drop" : ""}<small>${esc(p.code || "")} &middot; ${esc(p.category)} &middot; ${money(p.price)}</small>
+        <small>${tracked.length ? "Stock: " + tracked.map(([k, v]) => esc(k) + " " + esc(v)).join(", ") : "Stock not tracked"}</small></div>
+      <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" style="width:auto" data-vis="${esc(p.id)}"${p.active ? " checked" : ""}> Visible</label>
+      <button class="btn ghost sm" data-edit="${esc(p.id)}" type="button">Edit</button></div>`;
+  }).join("") : `<p class="hint">No products yet. Run seed.sql, or add one.</p>`;
+}
+$("#pList").onclick = e => { const b = e.target.closest("[data-edit]"); if(b) openForm(products.find(p => p.id === b.dataset.edit)); };
+$("#pList").onchange = async e => {
+  const c = e.target.closest("[data-vis]"); if(!c) return;
+  const {error} = await SB.from("products").update({active: c.checked}).eq("id", c.dataset.vis);
+  if(error){ alert(error.message); c.checked = !c.checked; } else { await loadProducts(); renderProducts(); }
+};
+$("#pNew").onclick = () => openForm(null);
+$("#pCancel").onclick = () => $("#pf").close();
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function renderStock(cur = {}){
+  $("#fStock").style.gridTemplateColumns = "40px 1fr";
+  $("#fStock").innerHTML = csv($("#fSizes").value).map(s => `<span>${esc(s)}</span><input type="number" min="0" step="1" data-stock="${esc(s)}" value="${cur[s] == null ? "" : esc(cur[s])}" placeholder="not tracked">`).join("");
+}
+function readStock(){ const o = {}; document.querySelectorAll("[data-stock]").forEach(i => { if(i.value !== "") o[i.dataset.stock] = Math.max(0, Math.floor(+i.value)); }); return o; }
+function renderGuide(cur){
+  const cols = csv($("#fCols").value), sizes = csv($("#fSizes").value);
+  $("#fGuide").style.gridTemplateColumns = `50px repeat(${cols.length}, 1fr)`;
+  $("#fGuide").innerHTML = `<span></span>` + cols.map(c => `<span style="font-size:11px">${esc(c)}</span>`).join("") +
+    sizes.map(s => `<span>${esc(s)}</span>` + cols.map((c, j) => `<input data-g="${esc(s)}|${j}" value="${esc((cur[s] || [])[j] || "")}">`).join("")).join("");
+}
+function readGuide(){ const o = {}; document.querySelectorAll("[data-g]").forEach(i => { const [s, j] = i.dataset.g.split("|"); (o[s] = o[s] || [])[+j] = i.value.trim(); }); return o; }
+function guideToMap(g){ const o = {}; ((g && g.rows) || []).forEach(r => { o[r[0]] = r.slice(1); }); return o; }
+function thumbs(){ $("#fThumbs").innerHTML = lines($("#fImages").value).map(u => `<img src="${esc(u)}" alt="">`).join(""); }
+function openForm(p){
+  editing = p; $("#pfTitle").textContent = p ? "Edit product" : "Add product"; flash($("#pMsg"), "", true);
+  const g = p && p.size_guide;
+  $("#fName").value = p ? p.name : ""; $("#fId").value = p ? p.id : ""; $("#fId").disabled = !!p; $("#fIdHint").hidden = !p;
+  $("#fCode").value = p ? p.code || "" : ""; $("#fCat").value = p ? p.category : ""; $("#fPrice").value = p && p.price != null ? p.price : "";
+  $("#fColour").value = p ? p.colour || "" : ""; $("#fSort").value = p ? p.sort : products.length;
+  $("#fNew").checked = p ? !!p.is_new : true; $("#fActive").checked = p ? !!p.active : true;
+  $("#fDesc").value = p ? p.description || "" : ""; $("#fDetails").value = p ? (p.details || []).join("\n") : "";
+  $("#fSizes").value = p ? (p.sizes || []).join(",") : "S,M,L,XL,XXL";
+  $("#fImages").value = p ? (p.images || []).join("\n") : ""; $("#fLabels").value = p ? (p.image_labels || []).join("\n") : "";
+  const t = p && p.tones && p.tones.length ? p.tones : ["#b8aa96", "#f7f3ec"]; $("#fTone1").value = t[0]; $("#fTone2").value = t[1];
+  $("#fCols").value = g && g.columns ? g.columns.join(",") : "Bust,Top length,Waist,Pant length"; $("#fFit").value = g && g.fit ? g.fit : "";
+  renderStock(p ? p.stock : {}); renderGuide(guideToMap(g)); thumbs();
+  $("#pDel").hidden = !p; $("#pf").showModal();
+}
+$("#fName").oninput = () => { if(!editing) $("#fId").value = slug($("#fName").value); };
+$("#fSizes").oninput = () => { const s = readStock(), g = readGuide(); renderStock(s); renderGuide(g); };
+$("#fCols").oninput = () => renderGuide(readGuide());
+$("#fImages").oninput = thumbs;
+
+async function shrink(file, maxW){
+  const bmp = await createImageBitmap(file), k = Math.min(1, maxW / bmp.width);
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.86));
+}
+async function uploadImage(file, maxW, folder){
+  const blob = await shrink(file, maxW), path = (folder ? folder + "/" : "") + Date.now() + "-" + slug(file.name.replace(/\.[^.]+$/, "")) + ".jpg";
+  const {error} = await SB.storage.from("products").upload(path, blob, {contentType:"image/jpeg"});
+  if(error) throw error;
+  return SB.storage.from("products").getPublicUrl(path).data.publicUrl;
+}
+$("#fFile").onchange = async e => {
+  const m = $("#upMsg"), added = [];
+  for(const f of e.target.files){
+    m.textContent = "Uploading " + f.name + "\u2026";
+    try{ added.push(await uploadImage(f, 1200, "")); }catch(err){ m.textContent = "Upload failed: " + err.message; return; }
+  }
+  $("#fImages").value = lines($("#fImages").value).concat(added).join("\n"); thumbs();
+  m.textContent = added.length + " photo(s) added. Remember to Save."; e.target.value = "";
+};
+$("#pSave").onclick = async () => {
+  const id = editing ? editing.id : $("#fId").value.trim(), name = $("#fName").value.trim(), cat = $("#fCat").value.trim(), sizes = csv($("#fSizes").value);
+  const priceTxt = $("#fPrice").value.trim(), m = $("#pMsg");
+  if(!/^[a-z0-9-]+$/.test(id)) return flash(m, "ID: use only small letters, numbers and dashes.");
+  if(!name || !cat) return flash(m, "Name and category are required.");
+  if(!sizes.length) return flash(m, "Add at least one size.");
+  if(priceTxt !== "" && !(+priceTxt >= 0)) return flash(m, "Price must be a number.");
+  const cols = csv($("#fCols").value), gm = readGuide();
+  const row = {id, code: $("#fCode").value.trim(), name, category: cat, price: priceTxt === "" ? null : Math.round(+priceTxt),
+    is_new: $("#fNew").checked, active: $("#fActive").checked, sort: Math.floor(+$("#fSort").value) || 0,
+    colour: $("#fColour").value.trim(), description: $("#fDesc").value.trim(), details: lines($("#fDetails").value), sizes,
+    stock: readStock(), images: lines($("#fImages").value), image_labels: lines($("#fLabels").value), tones: [$("#fTone1").value, $("#fTone2").value],
+    size_guide: {columns: cols, rows: sizes.map(s => [s, ...cols.map((c, j) => (gm[s] || [])[j] || "")]), fit: $("#fFit").value.trim()}};
+  flash(m, "Saving\u2026", true); $("#pSave").disabled = true;
+  const {error} = await SB.from("products").upsert(row);
+  $("#pSave").disabled = false;
+  if(error) return flash(m, error.message);
+  $("#pf").close(); await loadProducts(); renderProducts();
+};
+$("#pDel").onclick = async () => {
+  if(!editing || !confirm("Delete \"" + editing.name + "\" permanently? To only hide it, untick Visible instead.")) return;
+  const {error} = await SB.from("products").delete().eq("id", editing.id);
+  if(error) return flash($("#pMsg"), error.message);
+  $("#pf").close(); await loadProducts(); renderProducts();
+};
+
+/* ================= website content editor (hero, home, help pages, policies, settings) ================= */
+const filterOptions = () => [["all","All pieces"], ["new","New Drop"]].concat([...new Set(products.map(p => p.category))].map(c => [c, c + " only"]));
+const LINKS = [["", "No link"], ["shipping-policy.html", "Shipping & Delivery Policy page"], ["return-replacement-policy.html", "Return & Replacement Policy page"]];
+const TEXT_HINT = "Blank line = new paragraph. Start a line with - for a bullet. **bold**. {dispatch}, {delivery}, {window} insert the times from Settings.";
+const policySpec = [
+  {k:"title", label:"Page title", type:"text"}, {k:"updated", label:"Last updated (optional, e.g. 2 January 2027)", type:"text"},
+  {k:"intro", label:"Introduction", type:"area", hint:TEXT_HINT},
+  {k:"sections", label:"Sections", type:"list", itemLabel:"section", blank:{h:"", b:""}, item:[
+    {k:"h", label:"Heading", type:"text"}, {k:"b", label:"Text", type:"area", rows:6, hint:"A section headed \u201cContact\u2026\u201d automatically gets your WhatsApp, email and Instagram listed below it."}]}
+];
+const SECTIONS = {
+  hero:{key:"hero", title:"Hero slideshow", lead:"The big slides at the top of the home page. They change automatically; the button can open a collection.",
+    spec:[{k:"interval", label:"Seconds per slide (3 to 20)", type:"number"},
+      {k:"slides", label:"Slides", type:"list", itemLabel:"slide", blank:{image:"", alt:"", eyebrow:"", title:"", title2:"", line:"", button:"Shop now", filter:"all"}, item:[
+        {k:"image", label:"Background image", type:"image", max:2000, hint:"A wide photo with empty space on the left for the words works best."},
+        {k:"alt", label:"Image description (for screen readers)", type:"text"},
+        {k:"eyebrow", label:"Small line above the title", type:"text"},
+        {k:"title", label:"Big title", type:"text"}, {k:"title2", label:"Second line of the title (shown in italics)", type:"text"},
+        {k:"line", label:"Subtitle", type:"text"}, {k:"button", label:"Button text", type:"text"},
+        {k:"filter", label:"Button shows", type:"select", options:filterOptions}]}]},
+  home:{key:"home", title:"Home page", lead:"Headings and text on the home page.",
+    spec:[{k:"shopHeading", label:"Products heading", type:"text"}, {k:"shopLede", label:"Line under the products heading", type:"text"},
+      {k:"whyOn", label:"Show the \u201cWhy\u201d section", type:"check"}, {k:"whyHeading", label:"\u201cWhy\u201d heading", type:"text"},
+      {k:"why", label:"\u201cWhy\u201d points (1 to 4 work best)", type:"list", itemLabel:"point", blank:{title:"", text:""}, item:[{k:"title", label:"Title", type:"text"}, {k:"text", label:"Text", type:"area", rows:2}]},
+      {k:"aboutOn", label:"Show the About section", type:"check"}, {k:"about", label:"About text", type:"area", rows:4},
+      {k:"contactHeading", label:"Contact heading", type:"text"}, {k:"contactLede", label:"Contact text", type:"area", rows:2}]},
+  help:{key:"pages", title:"Help pages", lead:"The How to order, Size guide and FAQ panels linked from the website footer and menu.",
+    spec:[{k:"steps", label:"How to order: steps", type:"strlist", itemLabel:"step"},
+      {k:"sizeNote", label:"Size guide: note under the table", type:"text"},
+      {k:"faq", label:"FAQ", type:"list", itemLabel:"question", blank:{q:"", a:"", link:""}, item:[
+        {k:"q", label:"Question", type:"text"}, {k:"a", label:"Answer", type:"area", rows:3, hint:"You can use {dispatch}, {delivery} and {window} to insert the times from Settings."},
+        {k:"link", label:"Link to a full policy (optional)", type:"select", options:() => LINKS}]}]},
+  shipping:{key:"policy_shipping", title:"Shipping & Delivery Policy", lead:"The full policy page (shipping-policy.html). Have the wording reviewed against Indian consumer-protection and e-commerce requirements.", spec:policySpec},
+  returns:{key:"policy_returns", title:"Return & Replacement Policy", lead:"The full policy page (return-replacement-policy.html). Have the wording reviewed against Indian consumer-protection and e-commerce requirements.", spec:policySpec},
+  settings:{key:"settings", title:"Settings", lead:"Contact details, shipping times and the announcement bar. These are used everywhere on the website, including the policy pages.",
+    spec:[{k:"whatsapp", label:"WhatsApp number", type:"text", hint:"Country code + number, digits only. Example: 919074942439"},
+      {k:"email", label:"Primary email", type:"text"}, {k:"instagram", label:"Instagram username", type:"text", hint:"Without the @"},
+      {k:"dispatchTime", label:"Dispatch time", type:"text", hint:"Shown as: Please allow ___ for dispatch."},
+      {k:"deliveryTime", label:"Estimated delivery time", type:"text", hint:"An estimate only, never a promise."},
+      {k:"reportWindow", label:"Time to report a damaged or defective item", type:"text", hint:"Example: 48 hours"},
+      {k:"sizeUnit", label:"Size guide unit", type:"text", hint:"inches or cm. Leave empty until measurements are verified."},
+      {k:"announceOn", label:"Show an announcement bar at the very top of the website", type:"check"},
+      {k:"announceText", label:"Announcement text", type:"text"}, {k:"announceLink", label:"Announcement link (optional)", type:"text", hint:"Example: #shop or https://..."}]}
+};
+const SPECS = []; let uid = 0;
+function defaultsFor(name){
+  const D = ZIS.defaults, S = SECTIONS[name], base = ZIS.base;
+  if(S.key === "settings") return {whatsapp:base.contact.whatsapp, email:base.contact.email, instagram:base.contact.instagram, dispatchTime:base.shipping.dispatchTime, deliveryTime:base.shipping.deliveryTime, reportWindow:base.returns.reportWindow, sizeUnit:base.sizeUnit || "", announceOn:false, announceText:"", announceLink:""};
+  return clone(D[S.key]);
+}
+function valuesFor(name){ return Object.assign(defaultsFor(name), clone(DB[SECTIONS[name].key] || {})); }
+
+function liHtml(f, it){
+  const n = SPECS.indexOf(f);
+  if(f.type === "strlist") return `<div class="li slim"><input data-val value="${esc(it)}"><span class="lih"><button type="button" data-up>&uarr;</button><button type="button" data-down>&darr;</button><button type="button" data-del>&times;</button></span></div>`;
+  return `<div class="li"><div class="lih"><span>${esc(f.itemLabel || "Item")}</span><span><button type="button" data-up>&uarr;</button><button type="button" data-down>&darr;</button><button type="button" data-del>&times;</button></span></div>${f.item.map(sf => fld(sf, it[sf.k])).join("")}</div>`;
+}
+function fld(f, v){
+  const id = "f" + (++uid), hint = f.hint ? `<p class="hint">${esc(f.hint)}</p>` : "";
+  if(f.type === "check") return `<div class="chk fld" data-field="${f.k}"><input type="checkbox" id="${id}"${v ? " checked" : ""}><label for="${id}">${esc(f.label)}</label></div>`;
+  if(f.type === "list" || f.type === "strlist"){
+    SPECS.push(f);
+    return `<div class="fld" data-field="${f.k}"><label>${esc(f.label)}</label><div class="items">${(v || []).map(it => liHtml(f, it)).join("")}</div><button class="btn ghost sm" type="button" data-add="${SPECS.length - 1}">+ Add ${esc(f.itemLabel || "item")}</button></div>`;
+  }
+  let inp;
+  if(f.type === "area") inp = `<textarea id="${id}" rows="${f.rows || 3}">${esc(v)}</textarea>`;
+  else if(f.type === "number") inp = `<input id="${id}" type="number" step="any" value="${v == null ? "" : esc(v)}">`;
+  else if(f.type === "select"){ const o = f.options(); if(v != null && !o.some(x => x[0] === v)) o.push([v, v]); inp = `<select id="${id}">${o.map(x => `<option value="${esc(x[0])}"${x[0] === v ? " selected" : ""}>${esc(x[1])}</option>`).join("")}</select>`; }
+  else if(f.type === "image") inp = `<div class="imgrow"><input id="${id}" data-img value="${esc(v)}"><label class="btn ghost sm up">Upload<input type="file" accept="image/*" data-up-img data-max="${f.max || 1600}" hidden></label></div>${v ? `<img class="prev" src="${esc(v)}" alt="">` : ""}`;
+  else inp = `<input id="${id}" value="${esc(v)}">`;
+  return `<div class="fld" data-field="${f.k}"><label for="${id}">${esc(f.label)}</label>${inp}${hint}</div>`;
+}
+function readFields(spec, root){
+  const o = {};
+  spec.forEach(f => {
+    const el = root.querySelector(`:scope > .fld[data-field="${f.k}"]`); if(!el) return;
+    if(f.type === "check") o[f.k] = el.querySelector("input").checked;
+    else if(f.type === "number"){ const x = el.querySelector("input").value; o[f.k] = x === "" ? null : +x; }
+    else if(f.type === "list") o[f.k] = [...el.querySelectorAll(":scope > .items > .li")].map(li => readFields(f.item, li));
+    else if(f.type === "strlist") o[f.k] = [...el.querySelectorAll(":scope > .items > .li")].map(li => li.querySelector("[data-val]").value.trim()).filter(Boolean);
+    else o[f.k] = el.querySelector("input[data-img], input:not([type=file]), textarea, select").value.trim();
+  });
+  return o;
+}
+function validate(name, v){
+  if(name === "settings"){
+    if(String(v.whatsapp).replace(/\D/g, "").length < 10) return "WhatsApp number needs country code + number (at least 10 digits).";
+    if(!/^\S+@\S+\.\S+$/.test(v.email)) return "Please enter a valid email.";
+    if(!v.dispatchTime || !v.deliveryTime || !v.reportWindow) return "Dispatch time, delivery time and reporting time cannot be empty.";
+  }
+  if(name === "hero"){
+    if(!v.slides.length) return "Keep at least one slide.";
+    if(v.interval != null && (v.interval < 3 || v.interval > 20)) return "Seconds per slide must be between 3 and 20.";
+    for(const s of v.slides) if(!s.image || !s.title) return "Every slide needs an image and a big title.";
+  }
+  if(name === "help") for(const f of v.faq) if(!f.q || !f.a) return "Every FAQ needs a question and an answer.";
+  if(name === "shipping" || name === "returns"){
+    if(!v.title) return "The page needs a title.";
+    for(const s of v.sections) if(!s.h) return "Every section needs a heading.";
+  }
+  return "";
+}
+let formSpec = null;
+function openContent(name){
+  const S = SECTIONS[name]; formSpec = S.spec; SPECS.length = 0;
+  $("#cTitle").textContent = S.title; $("#cLead").textContent = S.lead; flash($("#cMsg"), "", true);
+  const v = valuesFor(name);
+  $("#cForm").innerHTML = S.spec.map(f => fld(f, v[f.k])).join("");
+  $("#cView").href = name === "shipping" ? "shipping-policy.html" : name === "returns" ? "return-replacement-policy.html" : "index.html";
+  $("#cReset").hidden = !DB[S.key];
+}
+async function loadContentRows(){
+  const {data} = await SB.from("site_content").select("*"); DB = {};
+  (data || []).forEach(r => { DB[r.key] = r.value; });
+}
+$("#cSave").onclick = async () => {
+  const S = SECTIONS[current], v = readFields(formSpec, $("#cForm")), err = validate(current, v), m = $("#cMsg");
+  if(err) return flash(m, err);
+  flash(m, "Saving\u2026", true); $("#cSave").disabled = true;
+  const {error} = await SB.from("site_content").upsert({key:S.key, value:v, updated_at:new Date().toISOString()});
+  $("#cSave").disabled = false;
+  if(error) return flash(m, error.message);
+  DB[S.key] = v; $("#cReset").hidden = false; flash(m, "Saved. It is live on the website now.", true);
+};
+$("#cReset").onclick = async () => {
+  const S = SECTIONS[current];
+  if(!confirm("Remove your changes and go back to the original text for \"" + S.title + "\"?")) return;
+  const {error} = await SB.from("site_content").delete().eq("key", S.key);
+  if(error) return flash($("#cMsg"), error.message);
+  delete DB[S.key]; openContent(current); flash($("#cMsg"), "Reset to the original.", true);
+};
+$("#cForm").onclick = e => {
+  const add = e.target.closest("[data-add]");
+  if(add){
+    const f = SPECS[+add.dataset.add], box = add.parentElement.querySelector(":scope > .items");
+    box.insertAdjacentHTML("beforeend", liHtml(f, f.type === "strlist" ? "" : clone(f.blank || {}))); return;
+  }
+  const li = e.target.closest(".li"); if(!li) return;
+  if(e.target.closest("[data-del]")){ if(confirm("Remove this item?")) li.remove(); }
+  else if(e.target.closest("[data-up]") && li.previousElementSibling) li.parentElement.insertBefore(li, li.previousElementSibling);
+  else if(e.target.closest("[data-down]") && li.nextElementSibling) li.parentElement.insertBefore(li.nextElementSibling, li);
+};
+$("#cForm").oninput = e => {
+  const t = e.target; if(!t.matches("input[data-img]")) return;
+  const row = t.closest(".fld"); let img = row.querySelector(".prev");
+  if(!img){ img = document.createElement("img"); img.className = "prev"; img.alt = ""; row.appendChild(img); }
+  img.src = t.value;
+};
+$("#cForm").onchange = async e => {
+  const t = e.target; if(!t.matches("input[data-up-img]") || !t.files[0]) return;
+  const row = t.closest(".fld"), box = row.querySelector("input[data-img]"), m = $("#cMsg");
+  flash(m, "Uploading\u2026", true);
+  try{
+    box.value = await uploadImage(t.files[0], +t.dataset.max, "site"); box.dispatchEvent(new Event("input", {bubbles:true}));
+    flash(m, "Image uploaded. Remember to Save.", true);
+  }catch(err){ flash(m, "Upload failed: " + err.message); }
+  t.value = "";
+};
+
+boot();
+</script>
+</body>
+</html>

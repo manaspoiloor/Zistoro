@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Draft policy wording supplied by ZISTORO. Not legally verified: review against applicable Indian consumer-protection and e-commerce requirements before relying on it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shipping &amp; Delivery Policy | ZISTORO</title>
+<meta name="description" content="How ZISTORO processes, ships and delivers your order.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ivory:#F7F3EC;--ink:#111;--gold:#A68A5B;--line:#DDD4C4;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope","Helvetica Neue",Arial,sans-serif}
+body{background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{max-width:1180px;display:flex;align-items:center;justify-content:space-between;height:64px}
+header img{height:38px;width:auto;display:block}
+header a.back{font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;text-decoration:none}
+header a.back:hover{color:var(--gold)}
+main{padding:52px 0 64px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,6vw,56px);line-height:1.08;margin-bottom:12px}
+h2{font-family:var(--serif);font-weight:500;font-size:27px;line-height:1.2;margin:38px 0 8px}
+p{margin-bottom:12px;color:#2c2924}
+ul{margin:4px 0 14px 20px}
+li{margin-bottom:6px}
+.upd{font-size:13px;color:#6a6358}
+.upd:empty{display:none}
+.sign{margin-top:36px;font-family:var(--serif);font-style:italic;font-size:22px}
+footer{border-top:1px solid var(--line);padding:26px 0 36px;font-size:13px;color:#4a463f}
+footer .wrap{max-width:1180px;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+footer a{text-decoration:none}
+footer a:hover{color:var(--gold)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="index.html" aria-label="ZISTORO home"><img src="images/zistoro-logo.png" alt="ZISTORO, wear your style"></a>
+  <a class="back" href="index.html#shop">Back to shop</a>
+</div></header>
+<main class="wrap">
+<h1>Shipping &amp; Delivery Policy</h1>
+<p class="upd" data-cfg="policyUpdated" data-prefix="Last updated: "></p>
+<p>At ZISTORO, we aim to process and deliver your order with care. Please review the following information before placing your order.</p>
+<h2>Delivery Locations</h2>
+<p>We currently deliver to serviceable PIN codes across India. Delivery availability will be confirmed before your order is finalized.</p>
+<h2>Order Processing &amp; Dispatch</h2>
+<p>Orders are processed after order and payment confirmation. Please allow <strong data-cfg="shipping.dispatchTime">1&ndash;3 working days</strong> for dispatch.</p>
+<p>If additional processing time is required, we will communicate the update to you.</p>
+<h2>Estimated Delivery</h2>
+<p>The estimated delivery time is <strong data-cfg="shipping.deliveryTime">4&ndash;8 working days after dispatch</strong>.</p>
+<p>This is an estimate, not a guaranteed delivery date. Actual delivery may vary depending on your location, courier operations, weather, local conditions, or other circumstances beyond our control.</p>
+<h2>Shipping Charges</h2>
+<p>Shipping charges will be confirmed with you on WhatsApp before your order is finalized. We will communicate the applicable shipping charge before confirming the order.</p>
+<h2>Order Tracking</h2>
+<p>When tracking details are available, we will share them with you through WhatsApp or your provided contact details.</p>
+<h2>Incorrect Address or Failed Delivery</h2>
+<p>Please provide a complete and accurate delivery address and contact number.</p>
+<p>If a parcel is returned due to an incorrect address, an unavailable recipient, or repeated failed delivery attempts, additional shipping charges may apply for re-dispatch. Any applicable charge must be communicated before re-dispatch.</p>
+<h2>Contact Us</h2>
+<p>For shipping or order-related assistance, contact us:</p>
+<ul>
+<li>WhatsApp: <a data-cfg="contact.whatsappDisplay" data-link="wa" href="https://wa.me/919074942439">+91 9074942439</a></li>
+<li>Email: <a data-cfg="contact.email" data-link="mail" href="mailto:zistorofashion@gmail.com">zistorofashion@gmail.com</a></li>
+<li>Instagram: <a data-cfg="contact.instagramHandle" data-link="ig" href="https://www.instagram.com/zistoro.official">@zistoro.official</a></li>
+</ul>
+<p class="sign">ZISTORO &mdash; Wear Your Style.</p>
+</main>
+<footer><div class="wrap">
+  <span>&copy; <span id="yr"></span> Zistoro</span>
+  <span><a href="shipping-policy.html">Shipping &amp; Delivery Policy</a> &nbsp;&middot;&nbsp; <a href="return-replacement-policy.html">Return &amp; Replacement Policy</a></span>
+</div></footer>
+<script src="site-config.js"></script>
+<script>
+document.getElementById("yr").textContent=new Date().getFullYear();
+ZIS.fill();
+/* if the owner edited this policy in the admin panel, show that version */
+ZIS.loadContent().then(function(c){
+  ZIS.applySettings(c.settings);
+  var p=c.policy_shipping;
+  if(p&&p.sections){document.querySelector("main").innerHTML=ZIS.policyHtml(p);document.title=(p.title||"Policy")+" | ZISTORO";}
+  ZIS.fill();
+});
+</script>
+</body>
+</html>
