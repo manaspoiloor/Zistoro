@@ -20,8 +20,8 @@
     backend: {
       // Fill these two after creating the Supabase project (see SETUP.md). Both values are public by design.
       // Leave both empty to keep the site fully static (built-in products, WhatsApp ordering only).
-      supabaseUrl: "",
-      supabaseAnonKey: ""
+      supabaseUrl: "https://mezfvkawtqeybatonhjq.supabase.co/rest/v1/",
+      supabaseAnonKey: "sb_publishable_oz-Pie56NERJkJWHr5yhKg_JWHQc1hf"
     },
     policyUpdated: ""                // optional, e.g. "2 November 2026". Shown on the policy pages when filled.
   };
